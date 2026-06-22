@@ -1,0 +1,111 @@
+{
+  "families": [
+    {
+      "family": "The Fosters",
+      "parents": "Sophie & Keefe Foster",
+      "members": [
+        {
+          "name": "Jolie Foster",
+          "role": "Eldest",
+          "birth": "Sept 7, 2012",
+          "look": "Basically a Sophie with ice blue eyes.",
+          "abilities": [
+            "Empath",
+            "Polyglot",
+            "Inflictor",
+            "Manifester",
+            "Teleporter"
+          ]
+        },
+        {
+          "name": "Calla Foster",
+          "role": "Twin",
+          "birth": "Sept 30, 2014",
+          "look": "A mini female Keefe with brown eyes. Cognate with Kenric.",
+          "abilities": [
+            "Telepath",
+            "Polyglot",
+            "Enhancer",
+            "Commander"
+          ]
+        },
+        {
+          "name": "Kenric Foster",
+          "role": "Twin",
+          "birth": "Sept 30, 2014",
+          "look": "A male version of Sophie. Cognate with Calla.",
+          "abilities": [
+            "Telepath",
+            "Polyglot",
+            "Inflictor",
+            "Teleporter"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "The Vackers",
+      "parents": "Biana & Tam Vacker",
+      "members": [
+        {
+          "name": "Celia Vacker",
+          "role": "Eldest",
+          "birth": "May 1, 2014",
+          "look": "A female version of Tam — also has the silver streak.",
+          "abilities": [
+            "Shade"
+          ]
+        },
+        {
+          "name": "James Vacker",
+          "role": "Youngest",
+          "birth": "Jan 20, 2012",
+          "look": "A male version of Biana, plus a gold streak.",
+          "abilities": [
+            "Vanisher"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "The Dizznees",
+      "parents": "Marella & Dex Dizznee",
+      "members": [
+        {
+          "name": "Emery Dizznee",
+          "role": "Eldest",
+          "birth": "Mar 29, 2013",
+          "look": "Same as Marella.",
+          "abilities": [
+            "Pyrokinetic"
+          ]
+        },
+        {
+          "name": "Derek \"Hank\" Dizznee",
+          "role": "Youngest",
+          "birth": "Jul 17, 2014",
+          "look": "A true mini Dex — and he loves his ability.",
+          "abilities": [
+            "Technopath"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "The Endals",
+      "parents": "Linh & Wylie Endal",
+      "members": [
+        {
+          "name": "Cyrah Endal",
+          "role": "Only child",
+          "birth": "Oct 19, 2011",
+          "look": "A perfect combo of Linh and Wylie.",
+          "abilities": [
+            "Hydrokinetic",
+            "Shade"
+          ]
+        }
+      ]
+    }
+  ]
+}

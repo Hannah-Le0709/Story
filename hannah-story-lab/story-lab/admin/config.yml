@@ -1,0 +1,93 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: images
+public_folder: /images
+
+collections:
+  - name: site
+    label: "Site Info"
+    files:
+      - name: site
+        label: "Author & Story Info"
+        file: content/site.json
+        fields:
+          - { name: author_name, label: "Author Name", widget: string }
+          - { name: author_tagline, label: "Author Tagline", widget: string }
+          - { name: author_bio, label: "Author Bio", widget: text }
+          - { name: story_title, label: "Story Title", widget: string }
+          - { name: story_tagline, label: "Story Tagline", widget: string }
+
+  - name: chapters
+    label: "Chapters"
+    files:
+      - name: chapters
+        label: "All Chapters"
+        file: content/chapters.json
+        fields:
+          - name: chapters
+            label: Chapters
+            widget: list
+            fields:
+              - { name: id, label: "ID (no spaces)", widget: string }
+              - { name: number, label: "Chapter Number (e.g. 1, 1.5, 2)", widget: string }
+              - { name: title, label: Title, widget: string }
+              - { name: upcoming, label: "Coming Soon?", widget: boolean, default: false }
+              - { name: note, label: "Editor Note (optional, shown as a pin at top)", widget: string, required: false }
+              - { name: content, label: Content, widget: text }
+
+  - name: characters
+    label: "Characters"
+    files:
+      - name: characters
+        label: "Character Families"
+        file: content/characters.json
+        fields:
+          - name: families
+            label: Families
+            widget: list
+            fields:
+              - { name: family, label: "Family Name", widget: string }
+              - { name: parents, label: Parents, widget: string }
+              - name: members
+                label: Members
+                widget: list
+                fields:
+                  - { name: name, label: Name, widget: string }
+                  - { name: role, label: "Role (e.g. Eldest, Twin)", widget: string }
+                  - { name: birth, label: "Birth Date", widget: string }
+                  - { name: look, label: "Appearance / Description", widget: text }
+                  - name: abilities
+                    label: Abilities
+                    widget: list
+                    field: { name: item, label: Ability, widget: string }
+
+  - name: devlog
+    label: "Dev Log"
+    files:
+      - name: devlog
+        label: "Dev Log Entries"
+        file: content/devlog.json
+        fields:
+          - name: entries
+            label: Entries
+            widget: list
+            fields:
+              - { name: date, label: "Label (e.g. Note #1)", widget: string }
+              - { name: from, label: "From (e.g. Diana / Tina)", widget: string }
+              - { name: text, label: Note, widget: text }
+
+  - name: lore
+    label: "World Lore"
+    files:
+      - name: lore
+        label: "World Lore Entries"
+        file: content/lore.json
+        fields:
+          - name: entries
+            label: Entries
+            widget: list
+            fields:
+              - { name: title, label: Title, widget: string }
+              - { name: text, label: Description, widget: text }

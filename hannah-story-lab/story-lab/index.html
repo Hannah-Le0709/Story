@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hannah's Story Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Outfit:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+<style>
+  body{margin:0}
+  ::-webkit-scrollbar{height:6px;width:6px}
+  ::-webkit-scrollbar-thumb{background:rgba(232,182,76,.4);border-radius:3px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+/* ── TOKENS ─────────────────────────────────────────────────────────────── */
+const C = {
+  bg:'#1B1B3F',bgDeep:'#121230',card:'#23234E',cardSoft:'#2B2B5C',cardSofter:'#32326B',
+  gold:'#E8B64C',goldSoft:'#F6DDA0',lavender:'#A496E0',lavenderSoft:'#C9C0F0',
+  pink:'#F0789F',mint:'#7FD9A8',text:'#F2EFFB',textMuted:'#A39DC4',textFaint:'#7B76A3',
+  border:'rgba(232,182,76,0.22)',borderSoft:'rgba(164,150,224,0.25)',
+};
+const fD="'Fraunces',serif", fB="'Outfit',sans-serif", fM="'Space Mono',monospace";
+
+/* ── STATIC DATA (rarely changes) ───────────────────────────────────────── */
+const FAMILY_COLORS = {
+  'The Fosters': C.gold,
+  'The Vackers': C.lavender,
+  'The Dizznees': C.pink,
+  'The Endals': C.mint,
+};
+
+const ABILITIES = [
+  {name:'Telepath',desc:"Reads other people's thoughts"},
+  {name:'Polyglot',desc:'Understands and speaks every language'},
+  {name:'Teleporter',desc:'Travels instantly through light'},
+  {name:'Inflictor',desc:'Inflicts physical pain or sensation on others'},
+  {name:'Enhancer',desc:'Amplifies another ability temporarily'},
+  {name:'Empath',desc:"Feels and senses others' emotions"},
+  {name:'Commander',desc:"Controls others' actions with their voice"},
+  {name:'Manifester',desc:'Conjures objects out of nothing'},
+  {name:'Vanisher',desc:'Disappears from sight'},
+  {name:'Shade',desc:'Controls darkness and shadows'},
+  {name:'Pyrokinetic',desc:'Controls fire — rare and closely managed'},
+  {name:'Technopath',desc:'Communicates with and controls technology'},
+  {name:'Hydrokinetic',desc:'Controls water'},
+];
+
+const GADGETS = [
+  {fig:'FIG. 01',name:'Potion Maker',maker:'Built by the Dizznees',size:'10 × 10 × 12 cm',
+   desc:'A cube that brews potions automatically — up to 10x faster than doing it by hand.',
+   specs:["Top: keyboard to type a potion's name + sandpaper-like analyzer for ingredient drops",
+          '4 buttons: Counter · Duplicate · Fast-forward (ASAP) · Slow (observe through clear side)',
+          'Front: dispenses finished potion — flashes blue 3 times when ready',
+          'Side lid: door into a void storage room, sorted by a robot hand',
+          'Clear side: toggle transparency — leaving it clear too long in sunlight permanently breaks the machine']},
+  {fig:'FIG. 02',name:'Void Tearer',maker:"Built by Derek's dad (Dex)",size:'Unknown — paired with Potion Maker',
+   desc:'Tears open a pocket of "void," synced to the Potion Maker\'s ingredient storage door.',
+   specs:['Can only open the void from the outside',
+          "Cannot be used as a teleporter — no way to know where you'd land if opened from inside",
+          'Takes at least a few weeks to build, even with detailed instructions',
+          'The original took nearly a year and a few hundred failed attempts']},
+];
+
+const COUNCIL = [
+  {name:'Bronte',role:'Inflicting mentor'},
+  {name:'Clarrette',role:'Polyglot mentor',note:'(not 100% sure on the spelling)'},
+  {name:'Terik',role:'Manifester mentor'},
+  {name:'Alina, Carrette, Oralie & Noland',role:'Commander mentors'},
+  {name:'Fitz',role:'Telepathy mentor — now a Councillor',highlight:true},
+  {name:'Oralie',role:'Empathy & Enhancing mentor'},
+];
+
+const FITZ_NOTE = `After Councillor Emery was gravely injured in the final battle with the Neverseen and couldn't resume his position, the seat was first offered to Sophie — since she's roughly a million times stronger than any other candidate — but she refused, since she was already married. Fitz took the position instead. (Read "Unlocked" to learn more.)`;
+
+const READING_LEGEND = [
+  {mark:'Italics',meaning:"Character's inner thoughts"},
+  {mark:'Underlined Italics',meaning:'Transmission / Shadow Whispering'},
+  {mark:'Bold',meaning:"Author's note"},
+];
+
+const TABS = [
+  {id:'home',label:'Home',icon:'🏠'},
+  {id:'stories',label:'Stories',icon:'📚'},
+  {id:'characters',label:'Characters',icon:'👤'},
+  {id:'timeline',label:'Timeline',icon:'🗺️'},
+  {id:'abilities',label:'Abilities',icon:'✨'},
+  {id:'gadgets',label:'Gadgets',icon:'🧪'},
+  {id:'council',label:'Council',icon:'🏛️'},
+  {id:'lore',label:'World Lore',icon:'🌌'},
+  {id:'fanart',label:'Fan Art',icon:'🎨'},
+  {id:'devlog',label:'Dev Log',icon:'📝'},
+];
+
+const DEVLOG_COLORS = [C.goldSoft, C.pink, C.lavenderSoft, C.mint, C.goldSoft];
+const DEVLOG_ROTATES = [-2, 2.5, -1.5, 1.5, -2];
+
+/* ── ATOMS ───────────────────────────────────────────────────────────────── */
+function Heading({kicker,title,sub}){
+  return(
+    <div className="mb-6">
+      {kicker&&<div className="text-xs uppercase mb-2" style={{fontFamily:fM,color:C.gold,letterSpacing:'0.2em'}}>{kicker}</div>}
+      <h2 className="text-3xl md:text-4xl mb-2" style={{fontFamily:fD,fontStyle:'italic',fontWeight:600,color:C.text}}>{title}</h2>
+      {sub&&<p style={{color:C.textMuted,fontFamily:fB,maxWidth:'46rem'}}>{sub}</p>}
+    </div>
+  );
+}
+function Pill({children,color}){
+  return <span className="inline-flex items-center px-3 py-1 rounded-full text-xs mr-2 mb-2"
+    style={{fontFamily:fM,background:'rgba(255,255,255,0.04)',border:`1px solid ${color||C.borderSoft}`,color:color||C.lavenderSoft}}>{children}</span>;
+}
+
+/* ── PANELS ──────────────────────────────────────────────────────────────── */
+function HomePanel({content,go}){
+  const {site,characters}=content;
+  const total=characters.reduce((a,f)=>a+f.members.length,0);
+  const stats=[{n:total,label:'new-gen characters'},{n:characters.length,label:'families'},{n:ABILITIES.length,label:'abilities'},{n:GADGETS.length,label:'homemade gadgets'}];
+  return(
+    <div>
+      <div className="rounded-2xl p-6 md:p-10 mb-8" style={{background:`linear-gradient(135deg,${C.cardSoft},${C.card})`,border:`1px solid ${C.border}`}}>
+        <div className="text-xs uppercase mb-3" style={{fontFamily:fM,color:C.gold,letterSpacing:'0.25em'}}>Story Lab</div>
+        <h1 className="text-4xl md:text-6xl mb-4" style={{fontFamily:fD,fontStyle:'italic',fontWeight:600,color:C.text,lineHeight:1.1}}>{site.story_title}</h1>
+        <p style={{color:C.lavenderSoft,fontFamily:fB,fontSize:'1.05rem',maxWidth:'40rem'}}>{site.story_tagline}</p>
+        <button onClick={()=>go('stories')} className="mt-6 inline-flex items-center gap-2 px-5 py-3 rounded-full font-medium hover:scale-105 transition-transform"
+          style={{background:C.gold,color:C.bgDeep,fontFamily:fB}}>Start reading →</button>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+        {stats.map((s,i)=>(
+          <div key={i} className="rounded-xl p-5 text-center" style={{background:C.card,border:`1px solid ${C.borderSoft}`}}>
+            <div style={{fontFamily:fD,fontStyle:'italic',fontSize:'2rem',color:C.gold}}>{s.n}</div>
+            <div style={{fontFamily:fM,fontSize:'0.7rem',color:C.textMuted,marginTop:'0.25rem'}}>{s.label}</div>
+          </div>
+        ))}
+      </div>
+      <div className="grid md:grid-cols-2 gap-6">
+        <div className="rounded-xl p-6" style={{background:C.card,border:`1px solid ${C.borderSoft}`}}>
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold" style={{background:C.gold,color:C.bgDeep,fontFamily:fD}}>{site.author_name[0]}</div>
+            <span style={{fontFamily:fM,fontSize:'0.7rem',letterSpacing:'0.15em',color:C.gold}}>AUTHOR</span>
+          </div>
+          <h3 style={{fontFamily:fD,fontStyle:'italic',fontSize:'1.4rem',color:C.text}}>{site.author_name}</h3>
+          <p style={{color:C.textMuted,fontFamily:fB,fontSize:'0.85rem',marginBottom:'0.75rem'}}>{site.author_tagline}</p>
+          <p style={{color:C.text,fontFamily:fB,fontSize:'0.92rem',lineHeight:1.6}}>{site.author_bio}</p>
+        </div>
+        <div className="rounded-xl p-6" style={{background:C.card,border:`1px solid ${C.borderSoft}`}}>
+          <div className="text-xs uppercase mb-3" style={{fontFamily:fM,color:C.lavender,letterSpacing:'0.15em'}}>Reading Key</div>
+          <div className="space-y-3">
+            {READING_LEGEND.map((l,i)=>(
+              <div key={i} className="flex items-start gap-3">
+                <span className="text-xs px-2 py-1 rounded shrink-0" style={{fontFamily:fM,background:C.cardSoft,color:C.goldSoft,border:`1px solid ${C.border}`}}>{l.mark}</span>
+                <span style={{color:C.textMuted,fontFamily:fB,fontSize:'0.88rem'}}>{l.meaning}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StoriesPanel({content}){
+  const {chapters,site}=content;
+  const [active,setActive]=useState(0);
+  const ch=chapters[active]||{};
+  const paragraphs=(ch.content||'').split('\n\n').filter(Boolean);
+  return(
+    <div>
+      <Heading kicker="Read" title={site.story_title} sub={site.story_tagline}/>
+      <div className="flex gap-2 overflow-x-auto pb-3 mb-6">
+        {chapters.map((c,i)=>(
+          <button key={c.id} onClick={()=>setActive(i)} className="shrink-0 px-4 py-2 rounded-lg text-sm"
+            style={{fontFamily:fM,background:active===i?C.gold:C.card,color:active===i?C.bgDeep:C.textMuted,border:`1px solid ${active===i?C.gold:C.borderSoft}`}}>
+            Ch. {c.number}
+          </button>
+        ))}
+      </div>
+      <div className="rounded-2xl p-6 md:p-10" style={{background:C.card,border:`1px solid ${C.border}`}}>
+        <div style={{fontFamily:fM,fontSize:'0.7rem',color:C.gold,letterSpacing:'0.2em'}}>CHAPTER {ch.number}</div>
+        <h3 style={{fontFamily:fD,fontStyle:'italic',fontSize:'1.8rem',color:C.text,marginBottom:ch.note?'0.75rem':'1.5rem'}}>{ch.title}</h3>
+        {ch.note&&(
+          <div className="rounded-lg p-3 mb-6 text-sm flex items-start gap-2" style={{background:C.cardSoft,border:`1px solid ${C.borderSoft}`,color:C.lavenderSoft,fontFamily:fB}}>
+            📌 {ch.note}
+          </div>
+        )}
+        {ch.upcoming?(
+          <div className="text-center py-10" style={{color:C.textFaint,fontFamily:fB}}>
+            <div className="text-3xl mb-3">📝</div>{ch.content}
+          </div>
+        ):(
+          <div style={{fontFamily:fB,color:C.text,lineHeight:1.85,fontSize:'1rem'}}>
+            {paragraphs.map((p,i)=>(
+              <p key={i} className="mb-4" style={{whiteSpace:'pre-wrap'}}>{p}</p>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="flex justify-between mt-4">
+        <button disabled={active===0} onClick={()=>setActive(a=>Math.max(0,a-1))}
+          className="text-sm px-3 py-2 rounded-lg disabled:opacity-30" style={{color:C.lavenderSoft,fontFamily:fB}}>← Previous</button>
+        <button disabled={active===chapters.length-1} onClick={()=>setActive(a=>Math.min(chapters.length-1,a+1))}
+          className="text-sm px-3 py-2 rounded-lg disabled:opacity-30" style={{color:C.lavenderSoft,fontFamily:fB}}>Next →</button>
+      </div>
+    </div>
+  );
+}
+
+function CharactersPanel({content}){
+  const {characters}=content;
+  return(
+    <div>
+      <Heading kicker="Profiles" title="Characters" sub="The kids of Sophie, Keefe, and the gang — sorted by family."/>
+      <div className="space-y-8">
+        {characters.map(f=>(
+          <div key={f.family}>
+            <div className="flex items-baseline gap-3 mb-3">
+              <h3 style={{fontFamily:fD,fontStyle:'italic',fontSize:'1.5rem',color:f.color}}>{f.family}</h3>
+              <span style={{fontFamily:fM,fontSize:'0.75rem',color:C.textFaint}}>{f.parents}</span>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {f.members.map(m=>(
+                <div key={m.name} className="rounded-xl p-5" style={{background:C.card,border:`1px solid ${C.borderSoft}`,borderTop:`3px solid ${f.color}`}}>
+                  <h4 style={{fontFamily:fD,fontWeight:600,fontSize:'1.1rem',color:C.text}}>{m.name}</h4>
+                  <div style={{fontFamily:fM,fontSize:'0.7rem',color:C.textFaint,marginBottom:'0.6rem'}}>{m.role} · born {m.birth}</div>
+                  <p style={{color:C.textMuted,fontFamily:fB,fontSize:'0.85rem',marginBottom:'0.75rem'}}>{m.look}</p>
+                  <div>{(m.abilities||[]).map(a=><Pill key={a} color={f.color}>{a}</Pill>)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TimelinePanel({content}){
+  const flat=[...content.characters].flatMap(f=>f.members.map(m=>({...m,family:f.family,color:f.color})));
+  flat.sort((a,b)=>new Date(a.birth)-new Date(b.birth));
+  return(
+    <div>
+      <Heading kicker="In order" title="Timeline" sub="The next generation, oldest to youngest."/>
+      <div className="relative pl-8">
+        <div className="absolute left-2 top-2 bottom-2 w-px" style={{background:C.borderSoft}}/>
+        <div className="space-y-6">
+          {flat.map((m,i)=>(
+            <div key={m.name+i} className="relative">
+              <div className="absolute -left-[26px] top-1 w-3 h-3 rounded-full" style={{background:m.color,boxShadow:`0 0 0 3px ${C.bg}`}}/>
+              <div className="rounded-xl p-4" style={{background:C.card,border:`1px solid ${C.borderSoft}`}}>
+                <div style={{fontFamily:fM,fontSize:'0.7rem',color:m.color}}>{m.birth}</div>
+                <div style={{fontFamily:fD,fontWeight:600,fontSize:'1.1rem',color:C.text}}>{m.name}</div>
+                <div style={{fontFamily:fB,fontSize:'0.8rem',color:C.textFaint}}>{m.family} · {(m.abilities||[]).join(', ')}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AbilitiesPanel(){
+  return(
+    <div>
+      <Heading kicker="Powers" title="Abilities" sub="Every ability that appears in this world."/>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {ABILITIES.map(a=>(
+          <div key={a.name} className="rounded-xl p-4 flex items-start gap-3" style={{background:C.card,border:`1px solid ${C.borderSoft}`}}>
+            <span style={{marginTop:2}}>✨</span>
+            <div>
+              <div style={{fontFamily:fD,fontWeight:600,color:C.text}}>{a.name}</div>
+              <div style={{fontFamily:fB,fontSize:'0.83rem',color:C.textMuted}}>{a.desc}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function GadgetsPanel(){
+  return(
+    <div>
+      <Heading kicker="Inventions" title="Gadgets" sub="Homemade gear that shows up in the story."/>
+      <div className="grid md:grid-cols-2 gap-6">
+        {GADGETS.map(g=>(
+          <div key={g.name} className="rounded-xl p-6" style={{background:C.card,border:`1px dashed ${C.lavender}`}}>
+            <div className="flex justify-between items-start mb-3">
+              <span style={{fontFamily:fM,fontSize:'0.7rem',color:C.lavender,letterSpacing:'0.15em'}}>{g.fig}</span>
+              <span>🧪</span>
+            </div>
+            <h3 style={{fontFamily:fD,fontStyle:'italic',fontSize:'1.5rem',color:C.text}}>{g.name}</h3>
+            <div style={{fontFamily:fM,fontSize:'0.72rem',color:C.textFaint,marginBottom:'0.5rem'}}>{g.maker} · {g.size}</div>
+            <p style={{fontFamily:fB,color:C.textMuted,fontSize:'0.88rem',marginBottom:'1rem'}}>{g.desc}</p>
+            <ul className="space-y-2">
+              {g.specs.map((s,i)=>(
+                <li key={i} className="flex gap-2 text-sm" style={{fontFamily:fB,color:C.text}}>
+                  <span style={{color:C.lavender,fontFamily:fM}}>▸</span>{s}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CouncilPanel(){
+  return(
+    <div>
+      <Heading kicker="Authority" title="Council" sub="Mentors and Councillors overseeing each ability."/>
+      <div className="rounded-xl overflow-hidden mb-6" style={{border:`1px solid ${C.borderSoft}`}}>
+        {COUNCIL.map((m,i)=>(
+          <div key={m.name} className="flex items-center justify-between px-5 py-4"
+            style={{background:m.highlight?C.cardSofter:C.card,borderTop:i===0?'none':`1px solid ${C.borderSoft}`}}>
+            <div className="flex items-center gap-3">
+              <span>🏛️</span>
+              <span style={{fontFamily:fD,fontWeight:600,color:C.text}}>{m.name}</span>
+              {m.note&&<span style={{fontFamily:fM,fontSize:'0.68rem',color:C.textFaint}}>{m.note}</span>}
+            </div>
+            <span style={{fontFamily:fB,fontSize:'0.85rem',color:m.highlight?C.goldSoft:C.textMuted}}>{m.role}</span>
+          </div>
+        ))}
+      </div>
+      <div className="rounded-xl p-5" style={{background:C.card,border:`1px solid ${C.border}`}}>
+        <div style={{fontFamily:fM,fontSize:'0.7rem',color:C.gold,letterSpacing:'0.15em',marginBottom:'0.5rem'}}>PROFILE — COUNCILLOR FITZ</div>
+        <p style={{fontFamily:fB,color:C.textMuted,fontSize:'0.9rem',lineHeight:1.7}}>{FITZ_NOTE}</p>
+      </div>
+    </div>
+  );
+}
+
+function LorePanel({content}){
+  return(
+    <div>
+      <Heading kicker="Setting" title="World Lore" sub="What's different from the original books."/>
+      <div className="space-y-4">
+        {content.lore.map((l,i)=>(
+          <div key={i} className="rounded-xl p-5 flex gap-4" style={{background:C.card,border:`1px solid ${C.borderSoft}`}}>
+            <span style={{marginTop:2,flexShrink:0}}>🌌</span>
+            <div>
+              <h4 style={{fontFamily:fD,fontWeight:600,fontSize:'1.05rem',color:C.text}}>{l.title}</h4>
+              <p style={{fontFamily:fB,fontSize:'0.88rem',color:C.textMuted,lineHeight:1.6}}>{l.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FanArtPanel(){
+  return(
+    <div>
+      <Heading kicker="Creative" title="Fan Art" sub="Drawings and illustrations inspired by this world."/>
+      <div className="rounded-2xl p-12 text-center" style={{background:C.card,border:`1px dashed ${C.borderSoft}`}}>
+        <div className="text-4xl mb-4">🎨</div>
+        <h3 style={{fontFamily:fD,fontStyle:'italic',fontSize:'1.3rem',color:C.text,marginBottom:'0.5rem'}}>Nothing here yet</h3>
+        <p style={{fontFamily:fB,color:C.textMuted,fontSize:'0.9rem',maxWidth:'24rem',margin:'0 auto'}}>
+          The first drawing of Calla, Kenric, or the Potion Maker will go right here.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function DevLogPanel({content}){
+  return(
+    <div>
+      <Heading kicker="Behind the scenes" title="Dev Log" sub="Notes, jokes, and side commentary from writing this story."/>
+      <div className="grid sm:grid-cols-2 gap-6">
+        {content.devlog.map((d,i)=>{
+          const col=DEVLOG_COLORS[i%DEVLOG_COLORS.length];
+          const rot=DEVLOG_ROTATES[i%DEVLOG_ROTATES.length];
+          return(
+            <div key={i} className="rounded-lg p-5 relative"
+              style={{background:'rgba(255,255,255,0.03)',border:`1px solid ${C.borderSoft}`,borderTop:`4px solid ${col}`,transform:`rotate(${rot}deg)`}}>
+              <span style={{position:'absolute',top:-10,left:'50%',transform:'translateX(-50%)',fontSize:'0.9rem'}}>📌</span>
+              <div style={{fontFamily:fM,fontSize:'0.68rem',color:col,marginBottom:'0.5rem'}}>{d.date} · {d.from}</div>
+              <p style={{fontFamily:fD,fontStyle:'italic',color:C.text,fontSize:'0.95rem',lineHeight:1.6}}>{d.text}</p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ── LOADING / ERROR ─────────────────────────────────────────────────────── */
+function LoadingScreen(){
+  return(
+    <div style={{minHeight:'100vh',background:C.bg,display:'flex',alignItems:'center',justifyContent:'center'}}>
+      <div style={{textAlign:'center',color:C.textMuted,fontFamily:fB}}>
+        <div style={{fontSize:'2.5rem',marginBottom:'1rem',animation:'spin 2s linear infinite',display:'inline-block'}}>✨</div>
+        <div>Loading Story Lab…</div>
+        <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
+      </div>
+    </div>
+  );
+}
+
+/* ── MAIN APP ────────────────────────────────────────────────────────────── */
+function App(){
+  const [content,setContent]=useState(null);
+  const [error,setError]=useState(null);
+  const [activeTab,setActiveTab]=useState('home');
+
+  useEffect(()=>{
+    Promise.all([
+      fetch('/content/site.json').then(r=>r.json()),
+      fetch('/content/chapters.json').then(r=>r.json()),
+      fetch('/content/characters.json').then(r=>r.json()),
+      fetch('/content/devlog.json').then(r=>r.json()),
+      fetch('/content/lore.json').then(r=>r.json()),
+    ]).then(([site,chapData,charData,devData,loreData])=>{
+      setContent({
+        site,
+        chapters: chapData.chapters,
+        characters: charData.families.map(f=>({...f,color:FAMILY_COLORS[f.family]||C.lavender})),
+        devlog: devData.entries,
+        lore: loreData.entries,
+      });
+    }).catch(e=>setError(e.message));
+  },[]);
+
+  if(error) return(
+    <div style={{minHeight:'100vh',background:C.bg,display:'flex',alignItems:'center',justifyContent:'center',color:C.pink,fontFamily:fB,padding:'2rem',textAlign:'center'}}>
+      <div><div style={{fontSize:'2rem',marginBottom:'1rem'}}>⚠️</div>Could not load content files.<br/><small style={{color:C.textFaint}}>Make sure the /content/ JSON files exist and you're on Netlify (not file://).</small></div>
+    </div>
+  );
+  if(!content) return <LoadingScreen/>;
+
+  const renderPanel=()=>{
+    switch(activeTab){
+      case 'home': return <HomePanel content={content} go={setActiveTab}/>;
+      case 'stories': return <StoriesPanel content={content}/>;
+      case 'characters': return <CharactersPanel content={content}/>;
+      case 'timeline': return <TimelinePanel content={content}/>;
+      case 'abilities': return <AbilitiesPanel/>;
+      case 'gadgets': return <GadgetsPanel/>;
+      case 'council': return <CouncilPanel/>;
+      case 'lore': return <LorePanel content={content}/>;
+      case 'fanart': return <FanArtPanel/>;
+      case 'devlog': return <DevLogPanel content={content}/>;
+    }
+  };
+
+  return(
+    <div style={{background:C.bg,minHeight:'100vh',fontFamily:fB}}>
+      <header className="px-5 py-4 flex items-center gap-3" style={{background:C.bgDeep,borderBottom:`1px solid ${C.border}`}}>
+        <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{background:C.gold,color:C.bgDeep,fontFamily:fD,fontStyle:'italic',fontWeight:700}}>H</div>
+        <div>
+          <div style={{fontFamily:fD,fontStyle:'italic',fontSize:'1.15rem',color:C.text,lineHeight:1.1}}>Hannah's Story Lab</div>
+          <div style={{fontFamily:fM,fontSize:'0.65rem',color:C.textFaint,letterSpacing:'0.1em'}}>KEEPERS OF THE LOST CITIES — A NEW GENERATION</div>
+        </div>
+        <div className="ml-auto">
+          <a href="/admin" style={{fontFamily:fM,fontSize:'0.68rem',color:C.textFaint,textDecoration:'none',border:`1px solid ${C.borderSoft}`,padding:'4px 10px',borderRadius:'999px'}}
+            onMouseOver={e=>e.target.style.color=C.gold} onMouseOut={e=>e.target.style.color=C.textFaint}>
+            ⚙️ Admin
+          </a>
+        </div>
+      </header>
+
+      <div className="flex flex-col md:flex-row">
+        <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible p-3 md:p-4 md:w-56 shrink-0" style={{background:C.bgDeep,borderBottom:`1px solid ${C.border}`}}>
+          {TABS.map(t=>{
+            const active=activeTab===t.id;
+            return(
+              <button key={t.id} onClick={()=>setActiveTab(t.id)} className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm shrink-0 transition-all"
+                style={{fontFamily:fB,fontWeight:active?600:400,background:active?C.card:'transparent',color:active?C.gold:C.textMuted,
+                  borderLeft:active?`3px solid ${C.gold}`:'3px solid transparent',transform:active?'translateX(2px)':'none',whiteSpace:'nowrap'}}>
+                <span>{t.icon}</span>{t.label}
+              </button>
+            );
+          })}
+        </nav>
+        <main className="flex-1 p-5 md:p-8 max-w-4xl">{renderPanel()}</main>
+      </div>
+
+      <footer className="text-center py-6" style={{fontFamily:fM,fontSize:'0.7rem',color:C.textFaint}}>
+        Hannah's Story Lab · made with ✨ by Hannah
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+<script>
+  if(window.netlifyIdentity){
+    window.netlifyIdentity.on("init",user=>{
+      if(!user){window.netlifyIdentity.on("login",()=>{document.location.href="/admin/";})}
+    });
+  }
+</script>
+</body>
+</html>
